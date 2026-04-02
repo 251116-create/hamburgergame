@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>간식피하기</title>
+  <style>
+    canvas {
+      background: pink; /* 배경을 핑크빛으로 변경 */
+      display: block;
+      margin: 0 auto;
+    }
+    #restartBtn {
+      display: none;
+      margin: 10px auto;
+      padding: 10px 20px;
+      font-size: 18px;
+      background: #ff69b4; /* 핑크 버튼 */
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #restartBtn:hover {
+      background: #ff85c1;
+    }
+    h1 {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      color: #d63384;
+    }
+  </style>
+</head>
+<body>
+<h1>간식피하기</h1>
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+<button id="restartBtn">다시 시작하기</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const restartBtn = document.getElementById("restartBtn");
+
+let player, blocks, gameOver, score, startTime;
+
+function initGame() {
+  player = { x: 275, y: 350, w: 50, h: 50, color: "blue" };
+  blocks = [];
+  gameOver = false;
+  score = 0;
+  startTime = Date.now();
+  restartBtn.style.display = "none";
+}
+
+document.addEventListener("keydown", e => {
+  if (gameOver) return;
+  if (e.key === "ArrowLeft" && player.x > 0) {
+    player.x -= 20;
+  } else if (e.key === "ArrowRight" && player.x + player.w < canvas.width) {
+    player.x += 20;
+  }
+});
+
+function spawnBlock() {
+  if (blocks.length >= 5) return;
+  const types = ["🍔","🍟","🍖"];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const x = Math.floor(Math.random() * (canvas.width - 40));
+  blocks.push({ x, y: 0, w: 40, h: 40, type });
+}
+
+function update() {
+  if (gameOver) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 플레이어
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // 블록
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    b.y += 3;
+    ctx.font = "30px Arial";
+    ctx.fillText(b.type, b.x, b.y + 30);
+
+    // 충돌 체크
+    if (b.x < player.x + player.w &&
+        b.x + b.w > player.x &&
+        b.y < player.y + player.h &&
+        b.y + b.h > player.y) {
+      gameOver = true;
+      restartBtn.style.display = "block"; // 버튼 표시
+    }
+  }
+
+  // 화면 밖 제거
+  blocks = blocks.filter(b => b.y < canvas.height);
+
+  // 점수
+  score = Math.floor((Date.now() - startTime) / 1000);
+  ctx.fillStyle = "black";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  if (gameOver) {
+    ctx.fillStyle = "red";
+    ctx.font = "40px Arial";
+    ctx.fillText("Game Over!", 200, 200);
+    ctx.fillText("Final Score: " + score, 180, 250);
+  }
+}
+
+setInterval(update, 30);
+setInterval(spawnBlock, 1000);
+
+restartBtn.addEventListener("click", () => {
+  initGame(); // 게임 리셋 후 바로 시작
+});
+
+// 처음 시작
+initGame();
+</script>
+</body>
+</html>
